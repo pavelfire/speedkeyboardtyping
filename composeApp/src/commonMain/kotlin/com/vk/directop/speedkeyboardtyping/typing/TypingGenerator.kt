@@ -5,7 +5,7 @@ import kotlin.random.Random
 object TypingCourseData {
     // Простая базовая программа для “входа” за пару часов:
     // фокус на моторике и распределении между руками, без словаря.
-    val course = TypingCourse(
+    val russianCourse = TypingCourse(
         title = "Курс: слепая печать (MVP)",
         lessons = listOf(
             TypingLesson(
@@ -90,6 +90,97 @@ object TypingCourseData {
             ),
         ),
     )
+
+    val englishCourse = TypingCourse(
+        title = "Blind typing course (MVP)",
+        lessons = listOf(
+            TypingLesson(
+                id = "en_l1_home_left",
+                title = "Left hand: home row",
+                description = "Practice base keys of left hand: ASDF.",
+                allowedChars = listOf('a', 's', 'd', 'f', ' '),
+                targetLength = 420,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l2_home_right",
+                title = "Right hand: home row",
+                description = "Practice base keys of right hand: JKL;.",
+                allowedChars = listOf('j', 'k', 'l', ';', ' '),
+                targetLength = 420,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l3_home_merge",
+                title = "Both hands together",
+                description = "Home row keys of both hands in a stream.",
+                allowedChars = listOf('a', 's', 'd', 'f', 'j', 'k', 'l', ';', ' '),
+                targetLength = 480,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l4_top_left",
+                title = "Top row: left",
+                description = "Learn top row left: QWERT.",
+                allowedChars = listOf('q', 'w', 'e', 'r', 't', ' ', 'y'),
+                targetLength = 520,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l5_top_right",
+                title = "Top row: right",
+                description = "Learn top row right: YUIOP.",
+                allowedChars = listOf('y', 'u', 'i', 'o', 'p', ' '),
+                targetLength = 520,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l6_top_merge",
+                title = "Top row combined",
+                description = "Full top row: QWERTYUIOP.",
+                allowedChars = listOf('q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', ' '),
+                targetLength = 560,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l7_bottom_left",
+                title = "Bottom row: left",
+                description = "Practice: ZXCV.",
+                allowedChars = listOf('z', 'x', 'c', 'v', ' ', 'b'),
+                targetLength = 520,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l8_bottom_right",
+                title = "Bottom row: right",
+                description = "Practice: BNM,.",
+                allowedChars = listOf('b', 'n', 'm', ',', '.', ' '),
+                targetLength = 520,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l9_full",
+                title = "Almost full alphabet",
+                description = "Stream for both hands: home + top rows.",
+                allowedChars = listOf('q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', ' ', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.'),
+                targetLength = 700,
+                durationMs = 10L * 60L * 1000L
+            ),
+            TypingLesson(
+                id = "en_l10_full_keyboard",
+                title = "Full keyboard (letters)",
+                description = "Wide stream: speed and accuracy training.",
+                allowedChars = listOf('q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p', 'a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l', ';', 'z', 'x', 'c', 'v', 'b', 'n', 'm', ',', '.', '/', ' '),
+                targetLength = 900,
+                durationMs = 12L * 60L * 1000L
+            ),
+        ),
+    )
+
+    fun courseFor(layout: KeyboardLayout): TypingCourse = when (layout) {
+        KeyboardLayout.Russian -> russianCourse
+        KeyboardLayout.English -> englishCourse
+    }
 }
 
 /**

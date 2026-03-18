@@ -47,6 +47,7 @@ import kotlin.time.TimeSource
 fun TypingPracticeScreen(
     lesson: TypingLesson,
     seed: Int,
+    layout: KeyboardLayout,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
     onFinished: (TypingSessionResult) -> Unit,
@@ -162,6 +163,7 @@ fun TypingPracticeScreen(
             }
 
             KeyboardSection(
+                layout = layout,
                 showKeyboard = showKeyboard,
                 nextChar = nextChar,
             )
@@ -347,14 +349,15 @@ private fun StartOverlay(onStart: () -> Unit) {
 
 @Composable
 private fun KeyboardSection(
+    layout: KeyboardLayout,
     showKeyboard: Boolean,
     nextChar: Char?,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
-        RussianKeyboard(
-            nextChar = nextChar,
-            show = showKeyboard,
-        )
+        when (layout) {
+            KeyboardLayout.Russian -> RussianKeyboard(nextChar = nextChar, show = showKeyboard)
+            KeyboardLayout.English -> EnglishKeyboard(nextChar = nextChar, show = showKeyboard)
+        }
     }
 }
 

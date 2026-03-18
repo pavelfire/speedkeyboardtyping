@@ -32,7 +32,7 @@ fun EnglishKeyboard(
     if (!show) return
 
     val normalizedNext = nextChar?.let { normalizeCharForCompare(it) }
-    val highlight = MaterialTheme.colorScheme.primaryContainer
+    val highlight = MaterialTheme.colorScheme.primary
     val keyBg = MaterialTheme.colorScheme.surfaceVariant
 
     Column(
@@ -50,8 +50,8 @@ fun EnglishKeyboard(
         Surface(
             shape = RoundedCornerShape(8.dp),
             color = if (isSpace) highlight else keyBg,
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
+            tonalElevation = if (isSpace) 2.dp else 0.dp,
+            shadowElevation = if (isSpace) 6.dp else 0.dp,
             modifier = Modifier
                 .padding(horizontal = 6.dp)
                 .width(420.dp)
@@ -59,7 +59,7 @@ fun EnglishKeyboard(
             Text(
                 text = "SPACE",
                 modifier = Modifier.padding(vertical = 10.dp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = if (isSpace) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium
             )
@@ -82,8 +82,8 @@ private fun EnglishKeyboardRow(
             Surface(
                 shape = RoundedCornerShape(8.dp),
                 color = if (isHighlighted) highlight else keyBg,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
+                tonalElevation = if (isHighlighted) 2.dp else 0.dp,
+                shadowElevation = if (isHighlighted) 6.dp else 0.dp,
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -93,7 +93,7 @@ private fun EnglishKeyboardRow(
                 ) {
                     Text(
                         text = c.toString(),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = if (isHighlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }

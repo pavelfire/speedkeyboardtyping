@@ -38,6 +38,8 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.unit.dp
+import com.vk.directop.speedkeyboardtyping.i18n.Strings
+import com.vk.directop.speedkeyboardtyping.i18n.UiLanguage
 import kotlinx.coroutines.delay
 import kotlin.math.max
 import kotlin.time.TimeMark
@@ -48,6 +50,7 @@ fun TypingPracticeScreen(
     lesson: TypingLesson,
     seed: Int,
     layout: KeyboardLayout,
+    uiLanguage: UiLanguage,
     modifier: Modifier = Modifier,
     onBack: () -> Unit,
     onFinished: (TypingSessionResult) -> Unit,
@@ -114,10 +117,11 @@ fun TypingPracticeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            TopBar(onBack = onBack)
+            TopBar(uiLanguage = uiLanguage, onBack = onBack)
 
             // Метрики/таймер.
             StatsRow(
+                uiLanguage = uiLanguage,
                 wpm = TypingSessionResult(
                     lessonId = lesson.id,
                     target = target,
@@ -158,6 +162,7 @@ fun TypingPracticeScreen(
 
             if (!hasFocus && typed.isEmpty()) {
                 StartOverlay(
+                    uiLanguage = uiLanguage,
                     onStart = { focusRequester.requestFocus() },
                 )
             }
@@ -172,22 +177,23 @@ fun TypingPracticeScreen(
 }
 
 @Composable
-private fun TopBar(onBack: () -> Unit) {
+private fun TopBar(uiLanguage: UiLanguage, onBack: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Слепая печать",
+            text = Strings.blindTyping(uiLanguage),
             style = MaterialTheme.typography.titleMedium,
         )
-        OutlinedButton(onClick = onBack) { Text("К курсу") }
+        OutlinedButton(onClick = onBack) { Text(Strings.toCourse(uiLanguage)) }
     }
 }
 
 @Composable
 private fun StatsRow(
+    uiLanguage: UiLanguage,
     wpm: Float,
     accuracy: Float,
     remainingMs: Long,
@@ -204,9 +210,9 @@ private fun StatsRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         StatChip(title = "WPM", value = wpm.toInt().toString())
-        StatChip(title = "Точность", value = "${accuracy.toInt()}%")
-        StatChip(title = "Осталось", value = timeText)
-        StatChip(title = "Прогресс", value = "${progress}/${total}")
+        StatChip(title = Strings.accuracy(uiLanguage), value = "${accuracy.toInt()}%")
+        StatChip(title = Strings.remaining(uiLanguage), value = timeText)
+        StatChip(title = Strings.progress(uiLanguage), value = "${progress}/${total}")
     }
 }
 
@@ -332,7 +338,7 @@ private fun HiddenInput(
 }
 
 @Composable
-private fun StartOverlay(onStart: () -> Unit) {
+private fun StartOverlay(uiLanguage: UiLanguage, onStart: () -> Unit) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -342,7 +348,7 @@ private fun StartOverlay(onStart: () -> Unit) {
             onClick = onStart,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Text("Начать: кликните, чтобы дать фокус вводу")
+            Text(Strings.startClickFocus(uiLanguage))
         }
     }
 }

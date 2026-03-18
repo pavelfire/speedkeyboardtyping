@@ -26,13 +26,19 @@ private val Row3 = listOf('я', 'ч', 'с', 'м', 'и', 'т', 'ь', 'б', 'ю')
 @Composable
 fun RussianKeyboard(
     nextChar: Char?,
+    lastErrorExpected: Char? = null,
+    lastErrorWrong: Char? = null,
     modifier: Modifier = Modifier,
     show: Boolean = true,
 ) {
     if (!show) return
 
     val normalizedNext = nextChar?.let { normalizeCharForCompare(it) }
+    val normalizedExpected = lastErrorExpected?.let { normalizeCharForCompare(it) }
+    val normalizedWrong = lastErrorWrong?.let { normalizeCharForCompare(it) }
     val highlight = MaterialTheme.colorScheme.primary
+    val errorColor = MaterialTheme.colorScheme.error
+    val expectedColor = MaterialTheme.colorScheme.tertiary
     val keyBg = MaterialTheme.colorScheme.surfaceVariant
 
     Column(
@@ -43,16 +49,23 @@ fun RussianKeyboard(
         verticalArrangement = Arrangement.spacedBy(6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        KeyboardRow(Row1, normalizedNext, highlight, keyBg)
-        KeyboardRow(Row2, normalizedNext, highlight, keyBg)
-        KeyboardRow(Row3, normalizedNext, highlight, keyBg)
+        KeyboardRow(Row1, normalizedNext, normalizedExpected, normalizedWrong, highlight, expectedColor, errorColor, keyBg)
+        KeyboardRow(Row2, normalizedNext, normalizedExpected, normalizedWrong, highlight, expectedColor, errorColor, keyBg)
+        KeyboardRow(Row3, normalizedNext, normalizedExpected, normalizedWrong, highlight, expectedColor, errorColor, keyBg)
         // Space
         val isSpace = normalizedNext == ' '
+        val isSpaceWrong = normalizedWrong == ' '
+        val isSpaceExpected = normalizedExpected == ' '
         Surface(
             shape = RoundedCornerShape(8.dp),
-            color = if (isSpace) highlight else keyBg,
-            tonalElevation = if (isSpace) 2.dp else 0.dp,
-            shadowElevation = if (isSpace) 6.dp else 0.dp,
+            color = when {
+                isSpace -> highlight
+                isSpaceWrong -> errorColor
+                isSpaceExpected -> expectedColor
+                else -> keyBg
+            },
+            tonalElevation = if (isSpace || isSpaceWrong || isSpaceExpected) 2.dp else 0.dp,
+            shadowElevation = if (isSpace || isSpaceWrong) 6.dp else 0.dp,
             modifier = Modifier
                 .padding(horizontal = 6.dp)
                 .width(420.dp)
@@ -60,7 +73,12 @@ fun RussianKeyboard(
             Text(
                 text = "SPACE",
                 modifier = Modifier.padding(vertical = 10.dp),
-                color = if (isSpace) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = when {
+                    isSpace -> MaterialTheme.colorScheme.onPrimary
+                    isSpaceWrong -> MaterialTheme.colorScheme.onError
+                    isSpaceExpected -> MaterialTheme.colorScheme.onTertiary
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                },
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.labelMedium
             )
@@ -72,19 +90,38 @@ fun RussianKeyboard(
 private fun KeyboardRow(
     keys: List<Char>,
     nextChar: Char?,
+    expectedChar: Char?,
+    wrongChar: Char?,
     highlight: Color,
+    expectedColor: Color,
+    errorColor: Color,
     keyBg: Color,
 ) {
     Row(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         keys.forEach { c ->
-            val isHighlighted = nextChar == c
+            val isNext = nextChar == c
+            val isWrong = wrongChar == c
+            val isExpected = expectedChar == c && !isNext
+            val keyColor = when {
+                isNext -> highlight
+                isWrong -> errorColor
+                isExpected -> expectedColor
+                else -> keyBg
+            }
+            val textColor = when {
+                isNext -> MaterialTheme.colorScheme.onPrimary
+                isWrong -> MaterialTheme.colorScheme.onError
+                isExpected -> MaterialTheme.colorScheme.onTertiary
+                else -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            val elevated = isNext || isWrong || isExpected
             Surface(
                 shape = RoundedCornerShape(8.dp),
-                color = if (isHighlighted) highlight else keyBg,
-                tonalElevation = if (isHighlighted) 2.dp else 0.dp,
-                shadowElevation = if (isHighlighted) 6.dp else 0.dp,
+                color = keyColor,
+                tonalElevation = if (elevated) 2.dp else 0.dp,
+                shadowElevation = if (isNext || isWrong) 6.dp else 0.dp,
             ) {
                 Box(
                     contentAlignment = Alignment.Center,
@@ -94,7 +131,7 @@ private fun KeyboardRow(
                 ) {
                     Text(
                         text = c.toString(),
-                        color = if (isHighlighted) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = textColor,
                         style = MaterialTheme.typography.labelMedium,
                     )
                 }

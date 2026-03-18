@@ -86,6 +86,12 @@ fun TypingPracticeScreen(
     val correctChars = countCorrectChars(target, typed)
     val progress = typed.length.coerceAtMost(target.length)
     val nextChar = if (progress < target.length) target[progress] else null
+    val lastError = if (typed.isNotEmpty() && progress > 0) {
+        val idx = progress - 1
+        val expected = normalizeCharForCompare(target[idx])
+        val actual = normalizeCharForCompare(typed[idx])
+        if (expected != actual) Pair(expected, actual) else null
+    } else null
 
     // Конец урока: либо набрали весь целевой текст, либо время вышло.
     LaunchedEffect(typed, startedAt, tick, finished) {
@@ -171,6 +177,8 @@ fun TypingPracticeScreen(
                 layout = layout,
                 showKeyboard = showKeyboard,
                 nextChar = nextChar,
+                lastErrorExpected = lastError?.first,
+                lastErrorWrong = lastError?.second,
             )
         }
     }
@@ -358,11 +366,23 @@ private fun KeyboardSection(
     layout: KeyboardLayout,
     showKeyboard: Boolean,
     nextChar: Char?,
+    lastErrorExpected: Char?,
+    lastErrorWrong: Char?,
 ) {
     Box(modifier = Modifier.fillMaxWidth()) {
         when (layout) {
-            KeyboardLayout.Russian -> RussianKeyboard(nextChar = nextChar, show = showKeyboard)
-            KeyboardLayout.English -> EnglishKeyboard(nextChar = nextChar, show = showKeyboard)
+            KeyboardLayout.Russian -> RussianKeyboard(
+                nextChar = nextChar,
+                lastErrorExpected = lastErrorExpected,
+                lastErrorWrong = lastErrorWrong,
+                show = showKeyboard,
+            )
+            KeyboardLayout.English -> EnglishKeyboard(
+                nextChar = nextChar,
+                lastErrorExpected = lastErrorExpected,
+                lastErrorWrong = lastErrorWrong,
+                show = showKeyboard,
+            )
         }
     }
 }
